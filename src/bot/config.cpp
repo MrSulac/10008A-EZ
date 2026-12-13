@@ -138,9 +138,10 @@ void runAllianceSelectionTask(void*) {
 pros::Motor liftMotorLeft(8, pros::MotorGears::green);
 pros::Motor liftMotorRight(-9, pros::MotorGears::green);
 
-// Replace the zero gains with values tuned for the actual lift before use.
-constexpr double LIFT_KP_MV_PER_INCH = 0.0;
-constexpr double LIFT_KD_MV_PER_DEGREE_PER_SECOND = 0.0;
+// Conservative initial gains; tune these on the assembled lift.
+constexpr double LIFT_KP_MV_PER_INCH = 300.0;
+constexpr double LIFT_KD_MV_PER_DEGREE_PER_SECOND = 0.5;
+// Measure the voltage needed to hold the lift near horizontal, then set kG.
 constexpr double LIFT_KG_MV = 0.0;
 constexpr double LIFT_OFFSET_HEIGHT_INCHES = 0.0;
 constexpr double LIFT_ARM_LENGTH_INCHES = 12.0;
