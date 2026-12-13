@@ -27,9 +27,8 @@ double degreesToHeight(
 
 Lift::Lift(
     std::initializer_list<pros::Motor*> motors,
-    pros::Rotation& angleSensor,
     LiftConfig config
-) : motors_(motors), angleSensor_(angleSensor), config_(config) {
+) : motors_(motors), config_(config) {
     if (config_.loopPeriodMs < 1) config_.loopPeriodMs = 10;
 }
 
@@ -55,10 +54,13 @@ double Lift::getMaxHeight() const {
 }
 
 double Lift::getCurrentHeight() const {
-    const double sensorPositionDegrees = angleSensor_.get_position() / 100.0;
+    if (motors_.empty() || motors_.front() == nullptr)
+        return config_.startingOffsetHeight;
+
+    const double motorPositionDegrees = motors_.front()->get_position();
     const double armAngleDegrees =
         config_.armAngleOffsetDegrees +
-        sensorPositionDegrees * config_.armDegreesPerSensorDegree;
+        motorPositionDegrees * config_.armDegreesPerMotorDegree;
     return degreesToHeight(
         armAngleDegrees,
         config_.startingOffsetHeight,
@@ -67,14 +69,17 @@ double Lift::getCurrentHeight() const {
 }
 
 int Lift::update() {
-    // PROS Rotation reports position in centidegrees and velocity in
-    // centidegrees per second.
-    const double sensorPositionDegrees = angleSensor_.get_position() / 100.0;
-    const double armVelocityDegreesPerSecond = angleSensor_.get_velocity() / 100.0;
+    if (motors_.empty() || motors_.front() == nullptr) return 0;
+
+    // Use the first lift motor's encoder for position and velocity feedback.
+    const double motorPositionDegrees = motors_.front()->get_position();
+    const double motorVelocityRpm = motors_.front()->get_actual_velocity();
+    const double armVelocityDegreesPerSecond = motorVelocityRpm * 6.0 *
+        config_.armDegreesPerMotorDegree;
 
     const double armAngleDegrees =
         config_.armAngleOffsetDegrees +
-        sensorPositionDegrees * config_.armDegreesPerSensorDegree;
+        motorPositionDegrees * config_.armDegreesPerMotorDegree;
     const double armAngleRadians = armAngleDegrees * PI / 180.0;
     const double currentHeight = degreesToHeight(armAngleDegrees,
         config_.startingOffsetHeight, config_.armLength);
@@ -85,7 +90,7 @@ int Lift::update() {
     const double feedforwardMv = config_.kG * std::cos(armAngleRadians);
     const double feedbackMv =
         config_.kP * heightError -
-        config_.kD * armVelocityDegreesPerSecond * config_.armDegreesPerSensorDegree;
+        config_.kD * armVelocityDegreesPerSecond;
     const int voltageMv = static_cast<int>(
         std::lround(clampVoltage(feedforwardMv + feedbackMv))
     );

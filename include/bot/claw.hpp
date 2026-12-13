@@ -1,48 +1,44 @@
 #pragma once
 
 #include "EZ-Template/piston.hpp"
-#include "pros/distance.hpp"
-
-#include <atomic>
+#include "pros/motors.hpp"
 
 namespace bot {
 
-// Configuration for the claw's closing behavior
-struct ClawConfig {
-    // Distance in mm at which the claw will close automatically
-    int closeDistanceMm = 80;
-    // Delay in ms after the distance is met before the claw closes
-    int closeDelayMs = 100;
-    // Delay in ms between sensor checks in the automatic loop
-    int loopPeriodMs = 30;
-};
-
-class Claw {
+class PistonClaw {
 public:
-    Claw(
-        pros::Distance& distanceSensor,
-        ez::Piston& piston,
-        ClawConfig config = {}
-    );
+    explicit PistonClaw(ez::Piston& piston);
 
-    // Manual pneumatic motions.
     void open();
     void close();
-
-    // Runs one sensor check; true means an object was close and the claw closed.
-    bool autoCloseOnce();
-
-    // Blocking automatic close loop, intended to run as a PROS task.
-    void runAuto();
-    void stopAuto();
-    void setAutoEnabled(bool enabled);
+    void toggle();
 
 private:
-    pros::Distance& distanceSensor_;
     ez::Piston& piston_;
-    ClawConfig config_;
-    std::atomic<bool> autoRunning_{true};
-    std::atomic<bool> autoEnabled_{false};
+};
+
+struct RatchetClawConfig {
+    // Motor speed as a percentage of the configured cartridge's rated RPM.
+    int intakeVelocityPercent = 100;
+    int openVelocityPercent = 100;
+};
+
+class RatchetClaw {
+public:
+    explicit RatchetClaw(
+        pros::Motor& motor,
+        RatchetClawConfig config = {}
+    );
+
+    // Spins in the ratchet's intake direction.
+    void intake();
+    // Reverses the motor to pull the claw open.
+    void open();
+    void stop();
+
+private:
+    pros::Motor& motor_;
+    RatchetClawConfig config_;
 };
 
 } // namespace bot

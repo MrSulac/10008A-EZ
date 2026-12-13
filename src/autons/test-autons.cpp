@@ -358,11 +358,18 @@ void lift_test() {
 }
 
 ///
-// Opens the claw and leaves time for the auto-claw task to detect an object.
+// Tests the pneumatic and ratchet claws.
 ///
 void claw_test() {
-  bot::clawController.open();
-  pros::delay(2000);
+  bot::pistonClaw.open();
+  bot::ratchetClaw.intake();
+  pros::delay(750);
+  bot::ratchetClaw.stop();
+
+  bot::pistonClaw.close();
+  bot::ratchetClaw.open();
+  pros::delay(750);
+  bot::ratchetClaw.stop();
 }
 
 // . . .
