@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pros/motors.hpp"
+#include "pros/rotation.hpp"
 
 #include <atomic>
 #include <initializer_list>
@@ -24,9 +25,10 @@ struct LiftConfig {
     // Prevents lift from trying to go beyond its physical limits
     double maxArmAngleDegrees = 85.0;
 
-    // Converts the first lift motor's encoder degrees to approximate arm degrees.
+    // Converts rotation sensor degrees to approximate lift arm degrees
+    // Should be 1 to 1 if the sensor is on the lift arm axle
     double armAngleOffsetDegrees = 0.0;
-    double armDegreesPerMotorDegree = 1.0;
+    double armDegreesPerSensorDegree = 1.0;
 
     int loopPeriodMs = 10;
 };
@@ -42,6 +44,7 @@ class Lift {
 public:
     explicit Lift(
         std::initializer_list<pros::Motor*> motors,
+        pros::Rotation& angleSensor,
         LiftConfig config = {}
     );
 
@@ -59,6 +62,7 @@ public:
 
 private:
     std::vector<pros::Motor*> motors_;
+    pros::Rotation& angleSensor_;
     LiftConfig config_;
     std::atomic<double> targetHeight_{0.0};
     std::atomic<bool> running_{true};

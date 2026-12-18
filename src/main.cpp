@@ -13,8 +13,8 @@ ez::Drive chassis(
     {-4, -5, -6},  // Right Chassis Ports (negative port will reverse it!)
 
     7,      // IMU Port
-    3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
-    360);   // Wheel RPM = cartridge * (motor gear / wheel gear)
+    4.125,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
+    343);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 /**
  * Runs initialization code. This occurs as soon as the program is started.
@@ -59,7 +59,6 @@ void initialize() {
       {"Boomerang Pure Pursuit\n\nGo to (0, 24, 45) on the way to (24, 24) then come back to (0, 0, 0)", odom_boomerang_injected_pure_pursuit_example},
       {"Measure Offsets\n\nThis will turn the robot a bunch of times and calculate your offsets for your tracking wheels.", measure_offsets},
       {"Lift Test\n\nRaises and lowers the lift.", lift_test},
-      {"Claw Test\n\nTests the pneumatic and ratchet claws.", claw_test},
   });
 
   // Initialize chassis and auton selector
@@ -71,11 +70,12 @@ void initialize() {
   ez::health::device_add(&bot::liftMotorLeft, "Lift Left");
   ez::health::device_add(&bot::liftMotorRight, "Lift Right");
   ez::health::device_add(&bot::intakeMotor, "Intake");
+  ez::health::device_add(&bot::liftRotationSensor, "Lift Rotation");
   ez::health::device_add(&frontDistance, "Front Reset Distance");
   ez::health::device_add(&backDistance, "Back Reset Distance");
   ez::health::device_add(&leftDistance, "Left Reset Distance");
   ez::health::device_add(&rightDistance, "Right Reset Distance");
-  ez::health::device_add(&bot::ratchetClawMotor, "Ratchet Claw");
+  ez::health::device_add(&bot::clawDistanceSensor, "Claw Distance");
   ez::health::preflight_register(chassis);
   ez::health::preflight(chassis, master);
 

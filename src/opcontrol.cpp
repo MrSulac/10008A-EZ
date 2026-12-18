@@ -48,6 +48,13 @@ void ez_template_extras() {
 }
 
 void runOpcontrol() {
+    bot::clawController.setAutoEnabled(true);
+    pros::Task clawAutoTask(
+        bot::runClawAutoTask,
+        nullptr,
+        "Claw Auto"
+    );
+
     // Start by holding the lift where it is when driver control begins.
     const double liftStartHeight = bot::liftController.getCurrentHeight();
     const double liftMinimumHeight = bot::liftConfig.startingOffsetHeight;
@@ -85,15 +92,10 @@ void runOpcontrol() {
         // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
         // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade
 
-        // // Toggle the pneumatic claw.
-        // if (master.get_digital_new_press(DIGITAL_R1)) {
-        //   bot::pistonClaw.toggle();
-        // }
-
-        // Ratchet claw: L1 intakes; L2 reverses to open; neither stops it.
-        if (master.get_digital(DIGITAL_L1)) bot::ratchetClaw.intake();
-        else if (master.get_digital(DIGITAL_L2)) bot::ratchetClaw.open();
-        else bot::ratchetClaw.stop();
+        // Toggle Claw
+        if (master.get_digital_new_press(DIGITAL_R1)) {
+          bot::clawPiston.set(!bot::clawPiston.get());
+        }
 
         
 
