@@ -140,13 +140,13 @@ pros::Motor liftMotorRight(-9, pros::MotorGears::green);
 pros::Rotation liftRotationSensor(10);
 
 // Replace the zero gains with values tuned for the actual lift before use.
-constexpr double LIFT_KP_MV_PER_INCH = 0.0;
-constexpr double LIFT_KD_MV_PER_DEGREE_PER_SECOND = 0.0;
-constexpr double LIFT_KG_MV = 0.0;
-constexpr double LIFT_OFFSET_HEIGHT_INCHES = 0.0;
-constexpr double LIFT_ARM_LENGTH_INCHES = 12.0;
+constexpr double LIFT_KP_MV_PER_INCH = 300.0;
+constexpr double LIFT_KD_MV_PER_DEGREE_PER_SECOND = 0.05;
+constexpr double LIFT_KG_MV = 1000.0;
+constexpr double LIFT_OFFSET_HEIGHT_INCHES = 20.0;
+constexpr double LIFT_ARM_LENGTH_INCHES = 10.0;
 constexpr double LIFT_ARM_ANGLE_OFFSET_DEGREES = 0.0;
-constexpr double LIFT_ARM_DEGREES_PER_SENSOR_DEGREE = 1.0;
+constexpr double LIFT_ARM_DEGREES_PER_SENSOR_DEGREE = 0.167;
 
 namespace {
 LiftConfig makeLiftConfig() {
@@ -158,7 +158,7 @@ LiftConfig makeLiftConfig() {
     config.armLength = LIFT_ARM_LENGTH_INCHES;
     config.armAngleOffsetDegrees = LIFT_ARM_ANGLE_OFFSET_DEGREES;
     config.armDegreesPerSensorDegree = LIFT_ARM_DEGREES_PER_SENSOR_DEGREE;
-    config.loopPeriodMs = 10;
+    config.loopPeriodMs = 50;
     return config;
 }
 } // namespace
